@@ -625,15 +625,6 @@ canvas {
         <input type="range" id="s-sensRatio" min="0.7" max="1.3" step="0.01" value="1.0" oninput="update()">
         <div class="ctrl-hints"><span>0.7 (recent low)</span><span>1.3 (recent high)</span></div>
       </div>
-      <div class="toggle-row" style="margin-top:6px">
-        <span class="toggle-label">Circadian ISF</span>
-        <label class="toggle"><input type="checkbox" id="t-circadian" onchange="toggleDependent('t-circadian','ctrl-circHour'); update()"><div class="toggle-slider"></div></label>
-      </div>
-      <div class="ctrl" id="ctrl-circHour" style="display:none; margin-top:8px">
-        <div class="ctrl-label"><span class="ctrl-name">Hour of Day</span><span class="ctrl-val" id="v-circHour">12:00</span></div>
-        <input type="range" id="s-circHour" min="0" max="23" step="1" value="12" oninput="update()">
-        <div class="ctrl-hints"><span>0 (midnight)</span><span>23 (11pm)</span></div>
-      </div>
     </div>
   </div>
 
@@ -1329,18 +1320,6 @@ function setUnit(unit) {
 // Core math — mirrors Boost plugin Kotlin exactly
 // ════════════════════════════════════════════════════════════
 
-// Circadian sensitivity polynomial (DetermineBasalBoost.kt lines 75-89)
-function getCircadianSensitivity(hour) {
-  const n = Math.max(hour, 0);
-  if (n < 2)  return (0.09130*Math.pow(Math.max(n,0.5),3)) - (0.33261*Math.pow(Math.max(n,0.5),2)) + 1.4;
-  if (n < 3)  return (0.0869*Math.pow(n,3)) - (0.05217*Math.pow(n,2)) - (0.23478*n) + 0.8;
-  if (n < 8)  return (0.0007*Math.pow(n,3)) - (0.000730*Math.pow(n,2)) - (0.0007826*n) + 0.6;
-  if (n < 11) return (0.001244*Math.pow(n,3)) - (0.007619*Math.pow(n,2)) - (0.007826*n) + 0.4;
-  if (n < 15) return (0.00078*Math.pow(n,3)) - (0.00272*Math.pow(n,2)) - (0.07619*n) + 0.8;
-  if (n <= 22) return 1.0;
-  return (0.000125*Math.pow(n,3)) - (0.0015*Math.pow(n,2)) - (0.0045*n) + 1.2;
-}
-
 function calcInsulinDivisor(peak) {
   // From OpenAPSBoostPlugin.kt line 594
   return peak < 60 ? (90 - peak) + 30 : (90 - peak) + 40;
@@ -1818,7 +1797,7 @@ function v6Measurement(inp, r, opts) {
     recentLowBg: inp.recentLowBg,
     fastCarbConfirmEnabled: inp.fastCarbConfirm,
     primerAlreadyApplied: inp.primerUsed,
-    hour: inp.circadian ? inp.circHour : new Date().getHours(),
+    hour: new Date().getHours(),
     exercising: inp.activityState === 'active',
     inPostEx: inp.postExercise,
     asleep: inp.nightMode && inp.nightActive,
@@ -1904,14 +1883,6 @@ function calcAll(inp) {
         if (sensNTV2) sensNTV2 /= ttRatioApplied;
       }
     }
-  }
-
-  // ── Circadian ISF ─────────────────────────────────────────
-  let circFactor = 1.0;
-  if (inp.circadian) {
-    circFactor = getCircadianSensitivity(inp.circHour);
-    if (sensNTV1) sensNTV1 *= circFactor;
-    if (sensNTV2) sensNTV2 *= circFactor;
   }
 
   // ── ISF at current BG ─────────────────────────────────────
@@ -2103,7 +2074,7 @@ function calcAll(inp) {
     smbMinToUse, maxBasalBolus,
     insulinReqV1, scaledDivisor, baseReqDivisor, scale_pct, rawMicroBolus, rawMicroBolusUnscaled, microBolus,
     ioBlock, boostDisabledScale, nightSuppressed,
-    ttRatioApplied, circFactor,
+    ttRatioApplied,
     delta_accl, uamBoost1, uamBoost2, eventualBG, fastCarbRebound, fastCarbScale, inPostRescueWindow, tier,
     boost_scale,
     aggScore,
@@ -2129,7 +2100,7 @@ function computeAggScore(inp, isfV1, profIsf, maxBasalBolus, profilePct, nightSu
 // Aggregate pure-engine surface. Everything above this line is DOM-free; the node test
 // harness loads this script block directly and asserts against ENGINE.
 const ENGINE = {
-  getCircadianSensitivity, calcInsulinDivisor, capBg,
+  calcInsulinDivisor, capBg,
   calcSensNormalTargetV1, calcSensNormalTargetV2, calcIsfAtBg,
   V6, clamp01, clipNorm,
   v6MealScore, v6MealTimeOfDay, v6DeltaDeclining, v6MealStep, v6MlHypoScale, v6Budget,
@@ -2174,8 +2145,6 @@ function getInputs() {
     tddAdj:        gf('s-tddAdj') / 100,
     adjustSens:    gb('t-adjustSens'),
     sensRatio:     gf('s-sensRatio'),
-    circadian:     gb('t-circadian'),
-    circHour:      gf('s-circHour'),
     // SMB Controls
     scale:         gf('s-scale'),
     maxIob:        gf('s-maxIob'),
@@ -2241,8 +2210,6 @@ function update() {
   sl('normTarget',' '+dispUnit()); sl('bgCap',' '+dispUnit());
   sl('velocity','%'); sl('tddAdj','%');
   sl('sensRatio','');
-  const circHour = parseInt(document.getElementById('s-circHour').value);
-  document.getElementById('v-circHour').textContent = `${String(circHour).padStart(2,'0')}:00`;
   sl('scale',''); sl('maxIob',' U'); sl('bolusMax',' U');
   sl('insulinReqPct','%'); sl('smbMin',' min'); sl('uamSmbMin',' min');
   sl('lastCarbAge',' min'); sl('cr',' g/U');
@@ -2279,7 +2246,6 @@ function update() {
   if (!inp.useTdd)     pills.push({text:'TDD ISF disabled — using profile ISF', cls:'pill-yellow'});
   if (inp.scale >= 2.5) pills.push({text:'Scale approaching disable threshold (≥3)', cls:'pill-yellow'});
   if (r.profilePct !== 100) pills.push({text:`Profile at ${r.profilePct}% (${inp.activityState})`, cls:'pill-gray'});
-  if (inp.circadian)   pills.push({text:`Circadian factor: ×${fmt(r.circFactor,2)} at ${circHour}:00`, cls:'pill-gray'});
   if (inp.tempTarget && r.ttRatioApplied !== 1.0) pills.push({text:`TT ISF ratio: ${fmt(r.ttRatioApplied,2)} (TT=${fmtBG(inp.tempTargetBg)})`, cls:'pill-gray'});
   if (r.smbMinToUse === inp.uamSmbMin) pills.push({text:`UAM SMB minutes (${inp.uamSmbMin}m, IOB > -0.2)`, cls:'pill-gray'});
   const tierLabels = {
@@ -2352,7 +2318,6 @@ function update() {
   }
   if (inp.adjustSens) breakdown += `TDD Sens Adjustment: ratio=${fmt(inp.sensRatio,2)} → ISF÷${fmt(inp.sensRatio,2)}\n`;
   if (inp.tempTarget && r.ttRatioApplied !== 1.0) breakdown += `TT adjustment: ratio=${fmt(r.ttRatioApplied,3)} (TT=${fmt(inp.tempTargetBg,0)} vs normTarget=${fmt(inp.normTarget,0)})\n`;
-  if (inp.circadian) breakdown += `Circadian factor at ${circHour}:00 = ×${fmt(r.circFactor,3)}\n`;
   if (r.bgCapped < inp.bg) breakdown += `BG ${fmt(inp.bg,0)} > cap ${fmt(inp.bgCap,0)} → capped to ${fmt(r.bgCapped,1)}\n`;
   const scaler1 = Math.log(inp.normTarget/r.divisor+1) / Math.log(Math.max(r.bgCapped,1)/r.divisor+1);
   breakdown += `scaler at BG ${fmt(inp.bg,0)}: ${fmt(scaler1,3)} | V1 velocity: ${(inp.velocity*100).toFixed(0)}%\n`;
@@ -2967,7 +2932,7 @@ const DEFAULTS = {
   tdd:40, profIsf:50, basal:1.0, bg:140, delta:2, shortAvgDelta:1.5, longAvgDelta:1.0,
   target:100, iob:0.5, peak:55,
   useTdd:true, normTarget:99, bgCap:210, velocity:100, tddAdj:100,
-  adjustSens:false, sensRatio:1.0, circadian:false, circHour:12,
+  adjustSens:false, sensRatio:1.0,
   scale:1.0, maxIob:1.0, bolusMax:2.5, insulinReqPct:50, smbMin:30, uamSmbMin:15,
   percentScale:false, percentScaleVal:200,
   activityState:'normal', activityPct:80, inactivityPct:130,
@@ -3006,8 +2971,8 @@ function applyScenario(key) {
     if (tog) tog.checked = s[k];
   });
   // sync dependent visibility
-  ['adjustSens', 'circadian'].forEach(k => {
-    const deps = {'adjustSens':'ctrl-sensRatio', 'circadian':'ctrl-circHour'};
+  ['adjustSens'].forEach(k => {
+    const deps = {'adjustSens':'ctrl-sensRatio'};
     toggleDependent('t-'+k, deps[k]);
   });
   update();
