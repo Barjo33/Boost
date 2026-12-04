@@ -1114,6 +1114,41 @@
       <span class="badge badge-on-agg">6.3.2: ON · 6.2.0: OFF</span>
     </div>
 
+    <div class="toggle-row" style="background:#0f1117; border:1px solid #2d3748">
+      <div>
+        <div class="toggle-name">High TT Raises Sensitivity</div>
+        <div class="toggle-desc">When exercise temp target is active, increase ISF (reduce insulin delivery).</div>
+      </div>
+      <span class="badge badge-on-cons">Default: OFF</span>
+    </div>
+
+    <div class="toggle-row" style="background:#0f1117; border:1px solid #2d3748">
+      <div>
+        <div class="toggle-name">Low TT Lowers Sensitivity</div>
+        <div class="toggle-desc">When correction temp target is active, decrease ISF (increase insulin delivery).</div>
+      </div>
+      <span class="badge badge-on-agg">Default: OFF</span>
+    </div>
+
+    <div class="toggle-row" style="background:#0f1117; border:1px solid #2d3748">
+      <div>
+        <div class="toggle-name">Allow Boost with High Temp Target</div>
+        <div class="toggle-desc">By default, Boost is disabled when a high temp target is set. Enable to override this. Boost's own post-exercise recovery target does not switch Boost off (6.4.0).</div>
+      </div>
+      <span class="badge badge-on-agg">Default: OFF</span>
+    </div>
+  </div>
+
+  <!-- Time Window + Safety -->
+  <div class="card">
+    <div class="card-header">
+      <div class="card-icon icon-yellow">⏰</div>
+      <div>
+        <div class="card-title">Time Window &amp; Safety</div>
+        <div class="card-subtitle">When Boost is active and data source safety checks</div>
+      </div>
+    </div>
+
     <p style="font-size:0.77rem; color:#64748b; margin-bottom:12px;">
       <b style="color:#fbbf24">Changed July 2026:</b> the old Boost start/end times are <b>retired</b>. Boost/V6 is now
       active whenever you are <b>not</b> in the night/sleep period — i.e. the schedule is your <b>Night Mode window</b>
