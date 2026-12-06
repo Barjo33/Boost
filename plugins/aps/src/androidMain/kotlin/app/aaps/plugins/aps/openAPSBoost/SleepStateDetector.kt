@@ -462,12 +462,15 @@ object SleepStateDetector {
         val hrTransmitting = freshSamplesInLast15Min >= HR_RELIABLE_MIN_SAMPLES
         // A watch that uploads a batch every 5 min can land just after the loop runs, so the last 5 min hold
         // no sample on any cycle and sleep could never be confirmed. With a live feed, average the 5 min up to
-        // the newest sample instead (6.4.1), only for a batch not seen on an earlier cycle, so one batch never
-        // counts twice towards the HR sustain. A running steady stream never has an empty window and a sparse
-        // feed is not transmitting, so neither changes.
-        val avgHr = averageHr(inputs.hrReadings, inputs.nowMs, inputs.hrWindowMinutes)
-            ?: if (hrTransmitting && mostRecentFreshTs > prev.lastFreshHrSampleMs)
-                averageHr(inputs.hrReadings, mostRecentFreshTs, inputs.hrWindowMinutes) else null
+        // the newest sample instead, while at least HR_RELIABLE_MIN_SAMPLES arrived in the last 15 min, which a
+        // 5-min batch keeps up between uploads at any cycle cadence (6.4.1). A running steady stream never has an
+        // empty window and a sparse feed never has 3 samples in 15 min, so neither changes.
+        val nowAvgHr = averageHr(inputs.hrReadings, inputs.nowMs, inputs.hrWindowMinutes)
+        val last15 = inputs.hrReadings.filter { it.isValid && it.timestamp in (fifteenMinCutoff + 1)..inputs.nowMs }
+        val newestIn15 = last15.maxOfOrNull { it.timestamp } ?: 0L
+        val avgHr = nowAvgHr ?: if (last15.size >= HR_RELIABLE_MIN_SAMPLES) averageHr(inputs.hrReadings, newestIn15, inputs.hrWindowMinutes) else null
+        // A batch seen on an earlier cycle may still set sleep, but adds nothing to the HR wake streak.
+        val repeatBatch = nowAvgHr == null && newestIn15 <= prev.lastFreshHrSampleMs
         if (mostRecentFreshTs > newState.lastFreshHrSampleMs && hrTransmitting) {
             newState.lastFreshHrSampleMs = mostRecentFreshTs
         }
@@ -492,7 +495,11 @@ object SleepStateDetector {
         // wake read the one value.
         val strongStepsThreshold =
             if (inputs.sleepInStepsThreshold > 0) inputs.sleepInStepsThreshold else WAKE_STEP_STRONG_THRESHOLD
-        newState.hrHighStreak = if (avgHr != null && avgHr > wakeFloor) newState.hrHighStreak + 1 else 0
+        newState.hrHighStreak = when {
+            avgHr == null || avgHr <= wakeFloor -> 0
+            repeatBatch                         -> newState.hrHighStreak
+            else                                -> newState.hrHighStreak + 1
+        }
 
         debug.append("avgHr=${avgHr?.let { String.format("%.1f", it) } ?: "null"}")
             .append(" sleepCap=${String.format("%.1f", sleepCap)}")

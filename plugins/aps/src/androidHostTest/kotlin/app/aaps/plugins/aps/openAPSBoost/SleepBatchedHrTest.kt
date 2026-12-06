@@ -19,22 +19,24 @@ class SleepBatchedHrTest {
     private val START_MIN = 23 * 60
 
     /** Samples every [spacingMin] min up to the last minute mark at least 5 min 38 s before [now]. */
-    private fun storedSamples(now: Long, spacingMin: Int): List<HR> {
+    private fun storedSamples(now: Long, spacingMin: Int, bpm: Double = 55.0): List<HR> {
         val newest = (now - 5 * MIN - 38_000L) / MIN * MIN
-        return (0 until 30 / spacingMin).map { HR(duration = 60_000, timestamp = newest - it * spacingMin * MIN, beatsPerMinute = 55.0, device = "watch") }
+        return (0 until 30 / spacingMin).map { HR(duration = 60_000, timestamp = newest - it * spacingMin * MIN, beatsPerMinute = bpm, device = "watch") }
     }
 
-    private fun lastResult(spacingMin: Int): SleepStateDetector.Result {
+    /** Runs 3 h of cycles every [cycleMin] min; a batch lands every 5 min, 11 s after a cycle on the 5-min mark. */
+    private fun lastResult(spacingMin: Int, cycleMin: Int = 5): SleepStateDetector.Result {
         var state = State()
         lateinit var r: SleepStateDetector.Result
-        for (c in 0 until 36) {
-            val now = T0 + c * 5 * MIN
+        for (c in 0 until 180 / cycleMin) {
+            val now = T0 + c * cycleMin * MIN
+            val lastBatchCycle = T0 + (c * cycleMin / 5) * 5 * MIN
             r = SleepStateDetector.evaluate(
                 state, SleepStateDetector.Inputs(
-                    nowMs = now, minuteOfDay = ((START_MIN + c * 5) % 1440), hrReadings = storedSamples(now, spacingMin),
+                    nowMs = now, minuteOfDay = ((START_MIN + c * cycleMin) % 1440), hrReadings = storedSamples(lastBatchCycle, spacingMin),
                     hrResting = 60, stepsLast15Min = 0, mlMealLikely = null,
                     nightStartMin = 23 * 60, nightEndMin = 7 * 60, stepsToday = 3000,
-                    cycleSpacingMinutes = 5.0, hrFeedPresent = true
+                    cycleSpacingMinutes = cycleMin.toDouble(), hrFeedPresent = true
                 )
             )
             state = r.newState
@@ -48,18 +50,23 @@ class SleepBatchedHrTest {
         assertThat(lastResult(spacingMin = 1).newState.sleepEntryReason).isEqualTo("hr")
     }
 
-    @Test fun `a batch already seen is not averaged again when the next upload is missed`() {
+    @Test fun `with one-minute cycles the same batches still confirm sleep`() {
+        // Four cycles in five see a batch already seen; it must still count for sleep.
+        assertThat(lastResult(spacingMin = 1, cycleMin = 1).newState.state).isEqualTo(SleepState.SLEEPING)
+    }
+
+    @Test fun `a batch already seen does not add to the HR wake streak`() {
         val now = T0 + 100 * 5 * MIN
         fun inputs(at: Long) = SleepStateDetector.Inputs(
-            nowMs = at, minuteOfDay = 2 * 60, hrReadings = storedSamples(now, spacingMin = 1),
+            nowMs = at, minuteOfDay = 2 * 60, hrReadings = storedSamples(now, spacingMin = 1, bpm = 80.0),
             hrResting = 60, stepsLast15Min = 0, mlMealLikely = null,
             nightStartMin = 23 * 60, nightEndMin = 7 * 60, stepsToday = 3000,
             cycleSpacingMinutes = 5.0, hrFeedPresent = true
         )
         val first = SleepStateDetector.evaluate(State(), inputs(now))
-        assertThat(first.debug).contains("avgHr=55.0")
-        // Next cycle, 2 min later, same samples: the batch was seen, so no average.
-        assertThat(SleepStateDetector.evaluate(first.newState, inputs(now + 2 * MIN)).debug).contains("avgHr=null")
+        assertThat(first.newState.hrHighStreak).isEqualTo(1)
+        // A missed upload: the next cycle sees the same batch. 80 is above the wake floor of 75, but the streak holds.
+        assertThat(SleepStateDetector.evaluate(first.newState, inputs(now + 2 * MIN)).newState.hrHighStreak).isEqualTo(1)
     }
 
     @Test fun `a sparse feed is not averaged back to its last sample`() {
