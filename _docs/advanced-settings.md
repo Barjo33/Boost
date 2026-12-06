@@ -1,6 +1,6 @@
 # Boost advanced settings
 
-This page lists every setting under Advanced Settings in the Boost settings screen of Boost 6.4.0.
+This page lists every setting under Advanced Settings in the Boost settings screen of Boost 6.4.1.
 To get there, open Config Builder, tap the cog next to Boost, and choose Advanced Settings. The
 screens are listed here in the order the app shows them.
 
