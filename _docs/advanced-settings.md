@@ -52,7 +52,8 @@ links to the next two screens, and then "Allow Boost with High Temp Targets".
 | Allow Boost with High Temp Targets | Off | On/off | Keeps Boost active while a temp target above the DynISF normal target is running. | On keeps the Boost tiers and V6 meal doses running under a high temp target, so more insulin. Off switches Boost off for those cycles. |
 
 The acceleration primer starts in the observing state when glucose rises by at least 3 mg/dL
-(0.17 mmol/L) in 5 minutes, both in the latest change and in the short average. It reaches the full
+(0.17 mmol/L) in 5 minutes, both in the latest change and in the short average, and the latest change
+is at least the short average, so the rise is not slowing. It reaches the full
 amount at a rise of 8 mg/dL (0.44 mmol/L) in 5 minutes. The amount is reduced below 110 mg/dL
 (6.1 mmol/L) and above 180 mg/dL (10.0 mmol/L), with none at or below 90 mg/dL (5.0 mmol/L) or at or
 above 220 mg/dL (12.2 mmol/L), as IOB nears max IOB, and when the hypo-risk model

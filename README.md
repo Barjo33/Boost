@@ -20,6 +20,12 @@ did. It also holds when you get up after night end and go back to bed: the lie-i
 back that morning. After that only the sleep detector can bring back the night-mode SMB rules and
 the hold on the inactivity raise, and it cannot start a new sleep after your learned night end.
 
+6.4.3 also stops the early meal primer from opening on a rise that is slowing. The primer is the
+small early bolus Boost gives when glucose starts to rise and no meal is confirmed yet. It opened
+when the last 5-minute change and the short average change were both 3 mg/dL (0.17 mmol/L) or more.
+It now also needs the last change to be at least the short average, so a rise that is flattening
+gets no primer. It can still open on a later reading of the same rise.
+
 6.4.2 removes the hypo-rebound cancel of the post-exercise recovery target. When exercise ends,
 Boost sets its own recovery target and doses at the reduced recovery scale until the window ends.
 The cancel ended that target when the lowest glucose of the last hour was below 100 mg/dL
