@@ -1,6 +1,6 @@
 # Boost advanced settings
 
-This page lists every setting under Advanced Settings in the Boost settings screen of Boost 6.4.2.
+This page lists every setting under Advanced Settings in the Boost settings screen of Boost 6.4.3.
 To get there, open Config Builder, tap the cog next to Boost, and choose Advanced Settings. The
 screens are listed here in the order the app shows them.
 
@@ -116,10 +116,10 @@ apply.
 
 | Setting | Default | Range | What it does | Effect on dosing |
 |---|---|---|---|---|
-| Inactivity Step Count | 500 | 0–1000 steps | Fewer steps than this in the last hour counts as inactive. | Higher counts more hours as inactive, so more insulin. Not in the night window, while asleep, in a lie-in, while Boost is inactive, or with a profile % other than 100. |
+| Inactivity Step Count | 500 | 0–1000 steps | Fewer steps than this in the last hour counts as inactive. | Higher counts more hours as inactive, so more insulin. Not in the night window, while asleep, in a lie-in, while Boost is inactive, or with a profile % other than 100. A lie-in ends once you are up (see Sleep-in Steps), so after that sitting still counts as inactive. |
 | Inactivity Profile Percent | 130 % | 100–200 % | Profile % used while inactive. | Higher gives more insulin while inactive. At 130 % basal and the Boost scale are multiplied by 1.3, and ISF is divided by 1.3. |
 | Sleep-in Hours | 2 h | 0–18 h | How long after Night Mode End Time a low step count still counts as a lie-in. 0 turns the lie-in off. | During a lie-in Boost is off, and with night mode on the night mode SMB rules apply, so less insulin. Longer gives a longer lie-in window. |
-| Sleep-in Steps | 250 | 0–1000 steps | Fewer steps than this in the last hour after the night end keeps the lie-in going. | Higher keeps Boost off for longer in the morning. |
+| Sleep-in Steps | 250 | 0–1000 steps | Fewer steps than this in the last hour after the night end keeps the lie-in going. Once you are up (steps after the night end reach this, or the sleep detector confirms a wake on steps or on heart rate and steps), the lie-in is over for that morning, also if you go back to bed. | Higher keeps Boost off for longer in the morning. |
 | 5-Minute Activity Steps | 420 | 0–5000 steps | More steps than this in 5 minutes counts as active. 0 turns this check off. | Lower detects activity more easily. Active means less insulin (see Activity Profile Percent). |
 | 15-Minute Activity Steps | 800 | 0–10000 steps | As above, over 15 minutes. | As above. |
 | 30-Minute Activity Steps | 1200 | 0–10000 steps | As above, over 30 minutes. | As above. |

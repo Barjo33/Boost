@@ -4,8 +4,21 @@ Boost is an independently maintained variant of [AAPS](https://github.com/nights
 4.0.0 that adds the Boost APS plugin. It is not a release of, or supported by, the AAPS project.
 You build it yourself and you are responsible for how you use it. AGPL-3.0, as AAPS.
 
-This line is Boost 6.4.2: the V6 meal logic and the Boost high temp, with each SMB sized by the
+This line is Boost 6.4.3: the V6 meal logic and the Boost high temp, with each SMB sized by the
 Boost tiers as in Boost 6.2.0 for AAPS 3.4.2.6.
+
+6.4.3 ends the morning lie-in when you get up, for everything that reads it. In 6.4.1 and 6.4.2
+getting up kept the lie-in failsafe from switching Boost off again, but the lie-in itself came back
+whenever your steps in the last hour fell below the lie-in step setting. So when you got up and then
+sat still for an hour inside the lie-in hours, night mode stopped SMBs again while glucose was below
+your profile target plus the night mode BG offset, and the inactivity raise was held back. Now the
+lie-in is over for the rest of that morning once steps taken after night end reach the setting, or
+once the sleep detector confirms a wake on steps or on heart rate and steps. The time you got up is
+stored, so a restart of AAPS no longer brings the lie-in back. Sitting still after you are up can
+now bring the inactivity raise, as at any other time of day. This can give more insulin than 6.4.2
+did. It also holds when you get up after night end and go back to bed: the lie-in does not come
+back that morning. After that only the sleep detector can bring back the night-mode SMB rules and
+the hold on the inactivity raise, and it cannot start a new sleep after your learned night end.
 
 6.4.2 removes the hypo-rebound cancel of the post-exercise recovery target. When exercise ends,
 Boost sets its own recovery target and doses at the reduced recovery scale until the window ends.
@@ -35,8 +48,8 @@ the failsafe off.
 In 6.4.0 it also switched Boost off again whenever the steps of the last 60 minutes fell below the
 setting, so sitting still after breakfast read as still being in bed. Now, once steps taken after
 night end reach the setting, the failsafe stays off for the rest of that morning, also if you go
-back to bed. A restart of AAPS brings it back until steps clear it again. Steps taken before night
-end do not count.
+back to bed. Until 6.4.3 a restart of AAPS brought it back until steps cleared it again. Steps taken
+before night end do not count.
 
 In the sleep detector, a watch that sends heart rate in a batch every 5 minutes, such as a Garmin,
 can send it just after the loop runs. The detector's 5-minute heart-rate average was then empty on
