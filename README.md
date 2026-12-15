@@ -26,6 +26,13 @@ when the last 5-minute change and the short average change were both 3 mg/dL (0.
 It now also needs the last change to be at least the short average, so a rise that is flattening
 gets no primer. It can still open on a later reading of the same rise.
 
+6.4.3 also corrects the Boost record in Nightscout for a low suspend at night. While Night Mode had
+stopped SMBs, the record put a zero temp down to Night Mode. Night Mode only stops SMBs and never
+zeroes the temp, so a low suspend is now named as one, with the lowest forecast and the suspend
+level. The Boost meal widget shows it as a low as well. The record shows "dosing ISF" only when it
+differs from ISF, and the oref text under it no longer repeats the dosing sensitivity. No dose
+changes.
+
 6.4.2 removes the hypo-rebound cancel of the post-exercise recovery target. When exercise ends,
 Boost sets its own recovery target and doses at the reduced recovery scale until the window ends.
 The cancel ended that target when the lowest glucose of the last hour was below 100 mg/dL

@@ -2623,6 +2623,7 @@ open class OpenAPSBoostPlugin @Inject constructor(
                     settingsHash = settingsHash,
                     settings = settings.takeIf { sendSettings },
                     lgsThresholdMgdl = oapsProfile.lgsThreshold?.toDouble(),
+                    suspendLevels = BoostRecord.suspendLevels(v1Reason),
                 )
                 // Nightscout shows the reason, so it carries the summary and V1's oref text; Boost's review tokens go in debug.
                 it.reason = StringBuilder(BoostRecord.summary(inputs) + BoostRecord.SEPARATOR + BoostRecord.orefText(v1Reason.substring(0, v1ReasonEnd)))
