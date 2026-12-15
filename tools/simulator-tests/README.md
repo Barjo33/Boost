@@ -46,8 +46,7 @@ with no `hour`.
 
 `regress.js` drives the working copy and `HEAD` over inputs where no 6.4.x rule applies, with the
 SMB basal minutes written to the same value on both because their defaults changed on purpose. The
-results must be identical in mg/dL, so any other movement shows. HEAD's version selector is set to
-6.3.2, which is the mode 6.4.4 inherits.
+results must be identical in mg/dL, so any other movement shows.
 
 `load.js` is shared: it reads the page and inlines the local `<script src>` files, since jsdom
 cannot fetch them and the Chrome probe runs from a temporary directory.

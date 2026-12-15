@@ -1,9 +1,9 @@
 // The working copy against HEAD, on inputs where no Boost 6.4.x rule applies.
 //
-// HEAD still has the version selector, and its 6.3.2 mode is what 6.4.4 inherits, so on an input
-// with no exercise, no recovery window and the primer off the two files should decide the same
-// dose. Anything that moves is either a rule this file deliberately leaves out of the grid, or an
-// unintended change, and a difference is printed with the input that produced it.
+// On an input with no exercise, no recovery window and the primer off, a change to a 6.4.x rule
+// should leave the dose where it was. Anything that moves is either a rule this file deliberately
+// leaves out of the grid, or an unintended change, and a difference is printed with the input that
+// produced it.
 //
 // The meal score reads the clock for its time-of-day term, in both files, so both are driven in the
 // same run and the term is the same on each side.
@@ -18,8 +18,6 @@ const load = f => new JSDOM(simHtml(f),
   { runScripts: 'dangerously', pretendToBeVisual: true, url: 'https://example.invalid/', beforeParse: stubCanvas }).window;
 const A = load(process.argv[2]), B = load(process.argv[3]);
 for (const w of [A, B]) {
-  const v = w.document.getElementById('s-simVersion');
-  if (v) { v.value = '6.3.2'; w.update(); }
   w.document.getElementById('s-smbMin').value = '30';
   w.document.getElementById('s-uamSmbMin').value = '30';
 }

@@ -2,8 +2,8 @@
 //
 // The simulator pulls the engine in with a relative <script src="boost_engine.js">. jsdom is given
 // a URL it cannot fetch from, and the Chrome probe is written to a temporary directory, so in both
-// harnesses the engine file is read from disk and inlined before the HTML is parsed. A file taken
-// from git (regress.js) has no such tag and is returned unchanged.
+// harnesses the engine file is read from disk and inlined before the HTML is parsed. run.js writes
+// HEAD's engine beside HEAD's page for regress.js, so the same holds there.
 const fs = require('fs');
 const path = require('path');
 

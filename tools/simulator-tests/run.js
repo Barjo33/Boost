@@ -55,10 +55,13 @@ run('engine_test (BoostEngine.step over a meal rise, jsdom)', () => {
 });
 
 run('regress (mg/dL unchanged from HEAD where no 6.4.x rule applies)', () => {
-  const orig = path.join(os.tmpdir(), 'boost_simulator_head.html');
-  fs.writeFileSync(orig, execFileSync('git', ['-C', ROOT, 'show', 'HEAD:boost_simulator.html'],
-    { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 }));
-  process.stdout.write(execFileSync('node', [path.join(HERE, 'regress.js'), orig, SIM],
+  // HEAD's page loads HEAD's engine by name, so the two are written side by side.
+  const dir = path.join(os.tmpdir(), 'boost_head');
+  fs.mkdirSync(dir, { recursive: true });
+  for (const f of ['boost_simulator.html', 'boost_engine.js'])
+    fs.writeFileSync(path.join(dir, f), execFileSync('git', ['-C', ROOT, 'show', 'HEAD:' + f],
+      { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 }));
+  process.stdout.write(execFileSync('node', [path.join(HERE, 'regress.js'), path.join(dir, 'boost_simulator.html'), SIM],
     { encoding: 'utf8' }));
 });
 

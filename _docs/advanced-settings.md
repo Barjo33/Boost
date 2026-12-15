@@ -88,7 +88,7 @@ Percent scale is not on this screen. It is on at 200 %.
 
 | Setting | Default | Range | What it does | Effect on dosing |
 |---|---|---|---|---|
-| Max IOB for SMB | 3.0 U | 0–70 U | The AAPS max IOB. No SMB or high temp is given above it. Every Boost dose is held to the lower of this and Boost Max IOB. | Higher allows more insulin on board. With Boost Max IOB at its default of 12 U, this is the limit that applies. In Simple Mode it is worked out from the patient type. |
+| Max IOB for SMB | 3.0 U | 0–70 U | The AAPS max IOB. No SMB or high temp is given above it. Boost Max IOB can set a lower limit for base tiers 3 to 7 and for V6. | Higher allows more insulin on board. With Boost Max IOB at its default of 12 U, this is the limit that applies. In Simple Mode it is worked out from the patient type. |
 | Use Autosens | On | On/off | Lets AAPS Autosens measure your sensitivity from recent glucose. | Used only when "Enable TDD-based ISF" is off and "Use traditional Autosens when TDD is off" is on. Then it scales basal, ISF, target and the remaining carb absorption time, by 0.7 to 1.2 with the AAPS defaults. The carb ratio is not scaled. |
 | High temp target raises sensitivity | Off | On/off | Weakens ISF while a temp target above the DynISF normal target is running. | On gives less insulin. A 140 mg/dL (7.8 mmol/L) target with the normal target at 99 mg/dL (5.5 mmol/L) weakens ISF by the Autosens minimum, 0.7, which is about 30 % less insulin. |
 | Low temp target lowers sensitivity | Off | On/off | Strengthens ISF while a temp target below the DynISF normal target is running. | On gives more insulin. An 80 mg/dL (4.4 mmol/L) target strengthens ISF by the Autosens maximum, 1.2. |
@@ -202,7 +202,7 @@ not.
 | Enable SMB always | On | On/off | Allows the base SMB at all times. | Off allows the base SMB only under the switches below it, so less insulin at other times. |
 | Enable SMB with COB | On | On/off | Allows the base SMB while carbs are on board. Shown only when "Enable SMB always" is off. | Off gives less insulin after entered carbs. |
 | Enable SMB with low temp target | On | On/off | Allows the base SMB while a temp target below 100 mg/dL (5.6 mmol/L) is running. Shown only when "Enable SMB always" is off. | Off gives less insulin under a low temp target. |
-| Enable SMB after carbs | On | On/off | Allows the base SMB for 6 hours after carbs are entered. Shown only when "Enable SMB always" is off. | Off gives less insulin after entered carbs. |
+| Enable SMB after carbs | On | On/off | Allows the base SMB after carbs are entered, for the maximum meal absorption time (6 hours by default). Shown only when "Enable SMB always" is off. | Off gives less insulin after entered carbs. |
 | SMB interval | 3 min | 1–10 min | Shortest time between two SMBs. The loop applies it to every SMB, V6 doses included. | Shorter allows SMBs more often. |
 | Loop at sensor cadence | Off | On/off | Runs the loop on every sensor reading. | On a 1-minute sensor, on allows a decision every minute, subject to the SMB interval. No effect on a 5-minute sensor. |
 | Max minutes of basal to limit SMB | 15 min (set once by Boost when nothing is stored; key default 30) | 15–120 min | Limits a Tier 8 SMB to this many minutes of basal, when IOB is at or below −0.2 U. | Higher allows larger Tier 8 SMBs. |
