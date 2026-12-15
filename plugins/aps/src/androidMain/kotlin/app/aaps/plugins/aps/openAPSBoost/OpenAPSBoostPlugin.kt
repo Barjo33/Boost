@@ -437,6 +437,18 @@ open class OpenAPSBoostPlugin @Inject constructor(
             boostRecoveryTtActive: Boolean,
         ): Boolean = tempTargetSet && !allowBoostWithHighTt && targetBg > normalTargetMgdl && !boostRecoveryTtActive
 
+        /**
+         * Whether the 130% inactivity raise may apply. It adds insulin, so it needs Boost on, and it stays
+         * closed under Boost's own recovery target and for the whole recovery window. Before 6.4.4 only the
+         * target closed it, so after the target was cancelled by hand the raise could apply while the window
+         * still reduced SMBs. The window end is last cycle's, so a bout that was running last cycle
+         * ([boutRunning]) also closes the raise, which covers the cycle the bout ends in.
+         */
+        internal fun inactivityRaiseGateOpen(
+            boostActive: Boolean, boostRecoveryTt: Boolean, recoveryEnabled: Boolean, recoveryWindowEndMs: Long,
+            boutRunning: Boolean, nowMs: Long,
+        ): Boolean = boostActive && !boostRecoveryTt && !(recoveryEnabled && (nowMs < recoveryWindowEndMs || boutRunning))
+
         /** V1's tiers that multiply by the Boost scale. */
         internal val BOOST_SCALE_TIERS = setOf("UAM_BOOST", "UAM_HIGH_BOOST", "ACCELERATION")
 
@@ -1282,8 +1294,7 @@ open class OpenAPSBoostPlugin @Inject constructor(
         // insulin, still needs the gate open.
         val classification = classifyBoostActivity(
             BoostActivityInputs(
-                // The 130% inactivity raise stays closed under Boost's recovery target.
-                raiseGateOpen = boostActive && !boostRecoveryTt,
+                raiseGateOpen = inactivityRaiseGateOpen(boostActive, boostRecoveryTt, postExerciseRecoveryEnabled, recoveryWindowEnd, wasExerciseActive, now),
                 isActive = (activitySteps5 > 0 && recentSteps5Min > activitySteps5)
                     || (activitySteps15 > 0 && recentSteps15Min > activitySteps15)
                     || (activitySteps30 > 0 && recentSteps30Min > activitySteps30)

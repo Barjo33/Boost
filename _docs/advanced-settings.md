@@ -1,6 +1,6 @@
 # Boost advanced settings
 
-This page lists every setting under Advanced Settings in the Boost settings screen of Boost 6.4.3.
+This page lists every setting under Advanced Settings in the Boost settings screen of Boost 6.4.4.
 To get there, open Config Builder, tap the cog next to Boost, and choose Advanced Settings. The
 screens are listed here in the order the app shows them.
 
@@ -164,7 +164,8 @@ the DynISF normal target, and SMBs stay allowed while Boost is on. With "Enable 
 target" off there are therefore none in the night window; with it on, night SMBs still run, at the cap.
 Every SMB, from the Boost tiers and from V6, is held to the Boost Bolus Cap times the SMB
 Reduction Factor, rounded down to the bolus step, and a temp basal above the current basal is
-multiplied by the factor. The inactivity raise stays off. A temp target you set yourself, or a
+multiplied by the factor. The inactivity raise stays off for the whole window, also when you cancel
+the target by hand. A temp target you set yourself, or a
 recovery target still running after an app restart, switches Boost off as before. If you cancel the
 target by hand, the window and the factor carry on. A low during the window does not end the target
 or the window. V6's halving of its budget does not use this setting.
