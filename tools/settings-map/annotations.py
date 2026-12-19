@@ -75,7 +75,7 @@ A = {
         "maths": "tier SMB = insulin need × this % (Tiers 1, 2, 7, 8); also sizes Tier 6 and the smallest dose of Tiers 3 to 5",
         "outcome": "Higher: larger SMBs between meals and on unannounced rises, faster corrections. Too high: overshoot and lows after corrections."},
     "Standard dose cap (U)": {"stage": "limits", "up": "more", "what": ["size"],
-        "maths": "Tier 3 to 7 dose ≤ this; Tier 2 ≤ max(this, COB ÷ carb ratio × Insulin Required %); Tier 1 is not held to it; Tier 8 is held to the SMB minutes limit, and can rise to min(this, Boost Max IOB − IOB) on a fast rise above 180 mg/dL (10 mmol/L); in recovery this × SMB Reduction Factor",
+        "maths": "Tier 3 to 7 dose ≤ this; Tier 2 ≤ max(this, COB ÷ carb ratio × Standard dose insulin required %); Tier 1 is not held to it; Tier 8 is held to the SMB minutes limit, and can rise to min(this, Boost Max IOB − IOB) on a fast rise above 180 mg/dL (10 mmol/L); in recovery this × SMB Reduction Factor",
         "outcome": "Higher: larger single tier doses on fast rises. Lower: smaller doses, slower corrections, fewer large single doses."},
     "Standard dose scale": {"stage": "base", "up": "either", "what": ["size"],
         "maths": "Tier 3, 4, 6 start = basal per hour × this × profile %; scale × profile % ≥ 3 stops Tiers 3 and 4",

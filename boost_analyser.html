@@ -921,11 +921,11 @@ function boostLevers(use, eps) {
   const clipped = eps.filter(e => e.capped && e.peakBg >= 200);
   if (clipped.length >= 2)
     hints.push({ lever: "Meal dose cap, confirmed (U)", dir: "think about a small raise",
-      why: `${clipped.length} meals where the confirmed dose was held at the cap still went to 200 or more.` });
+      why: `${clipped.length} meals where the confirmed dose was held at the confirmed meal dose cap still went to 200 or more.` });
   const pinned = use.filter(c => lim(c, ["committed_cap"]) && bg(c) > 180);
   if (pinned.length >= 4)
     hints.push({ lever: "Meal dose cap, committed (U)", dir: "think about a small raise",
-      why: `${pinned.length} cycles were held at the committed cap while glucose was above 180.` });
+      why: `${pinned.length} cycles were held at the committed meal dose cap while glucose was above 180.` });
   const iob = use.filter(c => lim(c, ["max_iob", "max_iob_headroom"]) && bg(c) > 200);
   if (iob.length >= 3)
     hints.push({ lever: "Boost Max IOB or Max IOB for SMB", dir: "review (a safety setting, small steps only)",

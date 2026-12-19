@@ -923,7 +923,7 @@ canvas {
         <div class="smb-cell">
           <div class="smb-label">Standard dose cap (T1–7)</div>
           <div class="smb-value" id="out-bolusMaxDisplay">—</div>
-          <div class="smb-unit">U (bolusMax setting)</div>
+          <div class="smb-unit">U (your setting)</div>
         </div>
       </div>
       <div id="out-percent-scale-row" style="display:none; margin-top:10px;">
@@ -1491,25 +1491,25 @@ function update() {
       smbBreak += `min(insulinReq÷insulinReqPCT, insulinReq) = min(${fmt(r.insulinReqV1/r.baseReqDivisor,3)}, ${fmt(r.insulinReqV1,3)}) = ${fmt(r.microBolus,2)} U`;
     } else if (tierKey === 'T2_COB_SECONDARY') {
       const cobMax = Math.max((inp.cob/inp.cr)/r.baseReqDivisor, inp.bolusMax);
-      smbBreak += `cobBoostMax=max(COB÷CR÷pct, bolusMax)=max(${fmt((inp.cob/inp.cr)/r.baseReqDivisor,3)}, ${inp.bolusMax})=${fmt(cobMax,3)} U\n`;
+      smbBreak += `cobBoostMax=max(COB÷CR÷pct, Standard dose cap)=max(${fmt((inp.cob/inp.cr)/r.baseReqDivisor,3)}, ${inp.bolusMax})=${fmt(cobMax,3)} U\n`;
       smbBreak += `min(insulinReq÷insulinReqPCT, cobBoostMax) = ${fmt(r.microBolus,2)} U`;
     } else if (tierKey === 'T3_UAM_BOOST') {
       const t3div = r.delta_accl > 1 ? r.scaledDivisor : r.baseReqDivisor;
       smbBreak += `boost_scale×basal=min(${fmt(r.boost_scale,2)}×${fmt(r.effectiveBasal,3)}, ${inp.bolusMax})=${fmt(Math.min(r.boost_scale*r.effectiveBasal,inp.bolusMax),3)} U\n`;
       smbBreak += `divisor=${fmt(t3div,3)} (${r.delta_accl>1?'scaled — δ_accl>1':'base'})\n`;
-      smbBreak += `SMB = ${fmt(r.microBolus,2)} U (capped at bolusMax=${inp.bolusMax} U)`;
+      smbBreak += `SMB = ${fmt(r.microBolus,2)} U (capped at the Standard dose cap, ${inp.bolusMax} U)`;
     } else if (tierKey === 'T4_UAM_HIGH_BOOST') {
       smbBreak += `boost_scale×basal=min(${fmt(r.boost_scale,2)}×${fmt(r.effectiveBasal,3)}, ${inp.bolusMax})=${fmt(Math.min(r.boost_scale*r.effectiveBasal,inp.bolusMax),3)} U\n`;
-      smbBreak += `SMB = ${fmt(r.microBolus,2)} U (capped at bolusMax=${inp.bolusMax} U)`;
+      smbBreak += `SMB = ${fmt(r.microBolus,2)} U (capped at the Standard dose cap, ${inp.bolusMax} U)`;
     } else if (tierKey === 'T5_PERCENT_SCALE') {
       smbBreak += `insulinDivisor = ${fmt(r.scaledDivisor,3)} (base=${fmt(r.baseReqDivisor,3)}, scale_pct=${fmt(r.scale_pct,3)})\n`;
-      smbBreak += `min(insulinReq÷insulinDivisor, bolusMax) = min(${fmt(r.insulinReqV1/r.scaledDivisor,3)}, ${inp.bolusMax}) = ${fmt(r.microBolus,2)} U`;
+      smbBreak += `min(insulinReq÷insulinDivisor, Standard dose cap) = min(${fmt(r.insulinReqV1/r.scaledDivisor,3)}, ${inp.bolusMax}) = ${fmt(r.microBolus,2)} U`;
     } else if (tierKey === 'T6_ACCELERATION') {
       const div6 = r.baseReqDivisor - ((Math.abs(inp.bg-180)/72)*(r.baseReqDivisor - 2*r.scale_pct));
       smbBreak += `div6 = insulinReqPCT − (|BG-180|÷72)×(insulinReqPCT−2×scale_pct) = ${fmt(div6,3)}\n`;
       smbBreak += `boost_scale×basal=${fmt(Math.min(r.boost_scale*r.effectiveBasal,inp.bolusMax),3)} U ÷ div6 = ${fmt(r.microBolus,2)} U`;
     } else if (tierKey === 'T7_ENHANCED_OREF1') {
-      smbBreak += `min(insulinReq÷insulinReqPCT, bolusMax) = min(${fmt(r.insulinReqV1/r.baseReqDivisor,3)}, ${inp.bolusMax}) = ${fmt(r.microBolus,2)} U`;
+      smbBreak += `min(insulinReq÷insulinReqPCT, Standard dose cap) = min(${fmt(r.insulinReqV1/r.baseReqDivisor,3)}, ${inp.bolusMax}) = ${fmt(r.microBolus,2)} U`;
     } else if (tierKey === 'T8_REGULAR_OREF1') {
       smbBreak += `maxBasalBolus = ${fmt(r.effectiveBasal,3)}×${r.smbMinToUse}÷60 = ${fmt(r.maxBasalBolus,3)} U (only tier using this cap)\n`;
       smbBreak += `min(insulinReq÷insulinReqPCT, maxBasalBolus) = min(${fmt(r.insulinReqV1/r.baseReqDivisor,3)}, ${fmt(r.maxBasalBolus,3)}) = ${fmt(r.microBolus,2)} U`;
@@ -1567,7 +1567,7 @@ function update() {
   // Reason string
   let reason = `BG ${fmtBG(inp.bg)} | delta ${inp.delta > 0 ? '+' : ''}${fmtDelta(inp.delta)} | target ${fmtBG(inp.target)} | IOB ${fmt(inp.iob,1)}/${inp.maxIob}\n`;
   reason += `Boost ISF ${fmtISF(r.isfV1)} | profile ISF ${fmtISF(inp.profIsf)}\n`;
-  reason += `Max basal bolus (${inp.smbMin}min): ${fmt(r.maxBasalBolus,2)} U | bolusMax: ${inp.bolusMax} U\n`;
+  reason += `Max basal bolus (${inp.smbMin}min): ${fmt(r.maxBasalBolus,2)} U | Standard dose cap: ${inp.bolusMax} U\n`;
   reason += r.boostDisabledScale ? `BOOST DISABLED (scale ≥ 3.0)\n` : !r.boostActive ? `Boost gate closed (night or sleep)\n` : `Boost ACTIVE (scale ${inp.scale})\n`;
   reason += r.ioBlock ? `SMBs BLOCKED — IOB above maxIOB\n` : `SMBs eligible\n`;
   reason += `Estimated microbolus: ${fmt(r.microBolus,2)} U`;
@@ -1684,7 +1684,7 @@ function renderV6Tab(inp, r) {
   let bd = `base insulinReq (from the Boost ISF stack) = ${fmt(r.insulinReqV1,3)} U\n`;
   bd += `budget = max(${v6.floorFrac !== V6.BUDGET_FLOOR ? `${V6.BUDGET_FLOOR}/HypoCaution ${fmt(inp.v6HypoCaution,2)}` : V6.BUDGET_FLOOR}×base, base × mlHypo ${fmt(v6.mlScale,2)} × postEx ${fmt(v6.postEx,2)} × sens ${fmt(v6.sens,2)}) = ${fmt(v6.budget,3)} U\n`;
   bd += `dose = budget × multiplier(${v6.state}) ${fmt(v6.actionMult,2)} = ${fmt(v6.rawDose,3)} U\n`;
-  bd += `× velocity ${fmt(v6.velFactor,2)} (cumRise30 ${fmt(m.cumRise30,0)}) = ${fmt(v6.velScaled,3)} U → state-cap ${fmt(v6.capped,3)} U${v6.stateCapped ? ` (${v6.state === 'CONFIRMED' ? 'Confirmed' : 'Committed'} cap ${fmt(v6.state==='CONFIRMED'?inp.confirmedCap:inp.committedCap,2)}U bound)` : ''}\n`;
+  bd += `× velocity ${fmt(v6.velFactor,2)} (cumRise30 ${fmt(m.cumRise30,0)}) = ${fmt(v6.velScaled,3)} U → state-cap ${fmt(v6.capped,3)} U${v6.stateCapped ? ` (${v6.state === 'CONFIRMED' ? 'confirmed' : 'committed'} meal dose cap ${fmt(v6.state==='CONFIRMED'?inp.confirmedCap:inp.committedCap,2)}U bound)` : ''}\n`;
   // The primer is applied after the dose is finalised, so it is reported after the cap line
   // rather than folded into it, exactly as the engine applies it.
   bd += v6.primerBolusU > 0
@@ -1972,7 +1972,7 @@ function drawSmbChart(inp, r) {
   ctx.setLineDash([]);
   ctx.fillStyle='rgba(249,115,22,0.6)'; ctx.font='10px system-ui'; ctx.textAlign='right';
   if (maxBasalBolus_chart < maxY) ctx.fillText(`maxBasalBolus ${fmt(maxBasalBolus_chart,2)}U (T8)`, W-pad.r-4, yS(maxBasalBolus_chart)-4);
-  if (inp.bolusMax < maxY) ctx.fillText(`bolusMax ${inp.bolusMax}U (T1-7)`, W-pad.r-4, yS(inp.bolusMax)-4);
+  if (inp.bolusMax < maxY) ctx.fillText(`Standard dose cap ${inp.bolusMax}U (T1-7)`, W-pad.r-4, yS(inp.bolusMax)-4);
 
   // Grid
   ctx.strokeStyle='#1e2d40'; ctx.lineWidth=1;
